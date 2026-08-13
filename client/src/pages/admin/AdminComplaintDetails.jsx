@@ -256,7 +256,7 @@ export const AdminComplaintDetails = () => {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem', backgroundColor: '#f8fafc', padding: '1rem', borderRadius: '10px' }}>
               <div>
                 <span style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 600 }}>Building</span>
-                <div style={{ fontSize: '0.875rem', fontWeight: 700, color: '#0f172a' }}>{complaint.building}</div>
+                <div style={{ fontSize: '0.875rem', fontWeight: 700, color: '#0f172a' }}>{complaint.location || complaint.building}</div>
               </div>
               <div>
                 <span style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 600 }}>Room/Floor</span>
@@ -290,7 +290,7 @@ export const AdminComplaintDetails = () => {
 
         {/* Right Column: Visual Timeline */}
         <div>
-          <ComplaintTimeline currentStatus={complaint.status} timeline={complaint.timeline || []} />
+          <ComplaintTimeline currentStatus={complaint.status} timeline={complaint.updates || complaint.timeline || []} />
         </div>
 
       </div>

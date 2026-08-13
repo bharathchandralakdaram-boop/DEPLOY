@@ -59,7 +59,7 @@ export const ComplaintTable = ({ complaints, isAdmin = false, onDelete }) => {
                   <td style={{ padding: '1rem 1.25rem', color: '#475569' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                       <MapPin size={13} style={{ color: '#64748b' }} />
-                      <span>{item.building} ({item.roomNumber})</span>
+                      <span>{item.location || item.building} ({item.roomNumber})</span>
                     </div>
                   </td>
                   {isAdmin && (

@@ -1,132 +1,77 @@
 /**
  * CampusFix Central API Helper
- * Communicates with backend endpoints using fetch() and VITE_API_URL env variable.
- * Includes realistic fallback data management for standalone frontend testing & Vercel deployment.
+ * Communicates with backend REST API endpoints using fetch().
+ * Includes realistic fallback data for standalone frontend testing.
  */
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 
-// Initial Mock Seed Data
+// Initial Mock Seed Data (used as fallback when backend is unreachable)
 const INITIAL_COMPLAINTS = [
   {
     id: 'CMP-2026-101',
     title: 'Wi-Fi connectivity failure on Library 3rd Floor',
-    description: 'The Wi-Fi access point in the east wing quiet study area keeps disconnecting every few minutes. Signal strength drops drastically.',
+    description: 'The Wi-Fi access point in the east wing quiet study area keeps disconnecting every few minutes.',
     category: 'Wi-Fi',
     priority: 'High',
-    building: 'Central Library',
+    location: 'Central Library',
     roomNumber: 'Room 304',
     status: 'In Progress',
-    submittedBy: 'student@campusfix.com',
     studentName: 'Alex Mercer',
-    studentId: 'STU-2024-8841',
-    department: 'Computer Science & Engineering',
+    studentEmail: 'student@campusfix.com',
     createdAt: '2026-08-11T09:30:00.000Z',
     updatedAt: '2026-08-12T14:15:00.000Z',
     evidenceImage: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=600&q=80',
-    timeline: [
-      { status: 'Submitted', timestamp: '2026-08-11T09:30:00.000Z', message: 'Complaint submitted by Alex Mercer' },
-      { status: 'Pending', timestamp: '2026-08-11T10:15:00.000Z', message: 'Acknowledged by System Administrator' },
-      { status: 'In Progress', timestamp: '2026-08-12T14:15:00.000Z', message: 'IT Infrastructure team dispatched to check router hardware' }
+    updates: [
+      { id: 'UPD-101-1', status: 'Submitted', createdAt: '2026-08-11T09:30:00.000Z', message: 'Complaint submitted by Alex Mercer', updatedBy: 'Alex Mercer' },
+      { id: 'UPD-101-2', status: 'Pending', createdAt: '2026-08-11T10:15:00.000Z', message: 'Acknowledged by System Administrator', updatedBy: 'Admin' },
+      { id: 'UPD-101-3', status: 'In Progress', createdAt: '2026-08-12T14:15:00.000Z', message: 'IT Infrastructure team dispatched', updatedBy: 'Admin' }
     ]
   },
   {
     id: 'CMP-2026-102',
     title: 'AC cooling unit leaking water in Lab 202',
-    description: 'The main wall-mounted AC unit above desk 12 is dripping water continuously onto circuit testing equipment.',
+    description: 'The main wall-mounted AC unit above desk 12 is dripping water continuously.',
     category: 'Laboratory',
     priority: 'Critical',
-    building: 'Science & Innovation Block',
+    location: 'Science & Innovation Block',
     roomNumber: 'Lab 202',
     status: 'Pending',
-    submittedBy: 'student@campusfix.com',
     studentName: 'Alex Mercer',
-    studentId: 'STU-2024-8841',
-    department: 'Computer Science & Engineering',
+    studentEmail: 'student@campusfix.com',
     createdAt: '2026-08-12T11:20:00.000Z',
     updatedAt: '2026-08-12T11:20:00.000Z',
-    evidenceImage: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80',
-    timeline: [
-      { status: 'Submitted', timestamp: '2026-08-12T11:20:00.000Z', message: 'Complaint submitted by Alex Mercer' },
-      { status: 'Pending', timestamp: '2026-08-12T11:20:00.000Z', message: 'Queued for Facility Management team review' }
+    evidenceImage: '',
+    updates: [
+      { id: 'UPD-102-1', status: 'Submitted', createdAt: '2026-08-12T11:20:00.000Z', message: 'Complaint submitted by Alex Mercer', updatedBy: 'Alex Mercer' }
     ]
   },
   {
     id: 'CMP-2026-103',
     title: 'Projector HDMI display flickers in Seminar Hall B',
-    description: 'During morning lectures, the ceiling projector color balance shifts to green and flickers intermittently when connected to HDMI.',
+    description: 'The ceiling projector color shifts to green and flickers intermittently when connected via HDMI.',
     category: 'Equipment',
     priority: 'Medium',
-    building: 'Academic Block A',
+    location: 'Academic Block A',
     roomNumber: 'Seminar Hall B',
     status: 'Resolved',
-    submittedBy: 'student@campusfix.com',
     studentName: 'Alex Mercer',
-    studentId: 'STU-2024-8841',
-    department: 'Computer Science & Engineering',
+    studentEmail: 'student@campusfix.com',
     createdAt: '2026-08-08T15:45:00.000Z',
     updatedAt: '2026-08-10T16:30:00.000Z',
-    evidenceImage: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=600&q=80',
-    timeline: [
-      { status: 'Submitted', timestamp: '2026-08-08T15:45:00.000Z', message: 'Complaint submitted' },
-      { status: 'Pending', timestamp: '2026-08-09T09:00:00.000Z', message: 'Assigned to AV Support' },
-      { status: 'In Progress', timestamp: '2026-08-09T14:00:00.000Z', message: 'Replacing faulty HDMI cable and adapter box' },
-      { status: 'Resolved', timestamp: '2026-08-10T16:30:00.000Z', message: 'Tested projector connection. System functioning normally.' }
-    ]
-  },
-  {
-    id: 'CMP-2026-104',
-    title: 'Broken desk chair and loose armrest in Room 108',
-    description: 'Chair on row 3 has a snapped backrest bolt making it unsafe to sit on.',
-    category: 'Classroom',
-    priority: 'Low',
-    building: 'Humanities Complex',
-    roomNumber: 'Room 108',
-    status: 'Submitted',
-    submittedBy: 'rahul.s@campusfix.com',
-    studentName: 'Rahul Sharma',
-    studentId: 'STU-2024-5512',
-    department: 'Electrical Engineering',
-    createdAt: '2026-08-13T08:15:00.000Z',
-    updatedAt: '2026-08-13T08:15:00.000Z',
     evidenceImage: '',
-    timeline: [
-      { status: 'Submitted', timestamp: '2026-08-13T08:15:00.000Z', message: 'Complaint registered in portal' }
-    ]
-  },
-  {
-    id: 'CMP-2026-105',
-    title: 'Restroom water dispenser filter replacement needed',
-    description: 'Filter replacement indicator light is flashing red on Block C ground floor water cooler.',
-    category: 'Cleanliness',
-    priority: 'Medium',
-    building: 'Hostel Block C',
-    roomNumber: 'Ground Floor Lobby',
-    status: 'In Progress',
-    submittedBy: 'priya.v@campusfix.com',
-    studentName: 'Priya Verma',
-    studentId: 'STU-2024-9903',
-    department: 'Mechanical Engineering',
-    createdAt: '2026-08-10T13:00:00.000Z',
-    updatedAt: '2026-08-11T11:00:00.000Z',
-    evidenceImage: '',
-    timeline: [
-      { status: 'Submitted', timestamp: '2026-08-10T13:00:00.000Z', message: 'Complaint filed' },
-      { status: 'Pending', timestamp: '2026-08-11T09:00:00.000Z', message: 'Forwarded to Sanitation & Plumbing Supervisor' },
-      { status: 'In Progress', timestamp: '2026-08-11T11:00:00.000Z', message: 'New filter ordered and scheduled for installation' }
+    updates: [
+      { id: 'UPD-103-1', status: 'Submitted', createdAt: '2026-08-08T15:45:00.000Z', message: 'Complaint submitted', updatedBy: 'Alex Mercer' },
+      { id: 'UPD-103-2', status: 'Resolved', createdAt: '2026-08-10T16:30:00.000Z', message: 'Tested projector connection. System functioning normally.', updatedBy: 'Admin' }
     ]
   }
 ];
 
-// Helper to access persistent local storage fallback
+// Local storage helpers for offline fallback
 const getLocalComplaints = () => {
-  const stored = localStorage.getItem('campusfix_complaints');
-  if (!stored) {
-    localStorage.setItem('campusfix_complaints', JSON.stringify(INITIAL_COMPLAINTS));
-    return INITIAL_COMPLAINTS;
-  }
   try {
-    return JSON.parse(stored);
+    const stored = localStorage.getItem('campusfix_complaints');
+    return stored ? JSON.parse(stored) : INITIAL_COMPLAINTS;
   } catch (e) {
     return INITIAL_COMPLAINTS;
   }
@@ -136,7 +81,11 @@ const saveLocalComplaints = (data) => {
   localStorage.setItem('campusfix_complaints', JSON.stringify(data));
 };
 
-// Generic fetch wrapper with graceful offline fallback
+/**
+ * Generic fetch wrapper.
+ * - Unwraps backend { success, data } envelope automatically.
+ * - Falls back to local function if fetch fails.
+ */
 async function fetchWithFallback(url, options = {}, fallbackFn) {
   try {
     const response = await fetch(url, {
@@ -151,9 +100,17 @@ async function fetchWithFallback(url, options = {}, fallbackFn) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
 
-    return await response.json();
+    const json = await response.json();
+
+    // Unwrap the backend envelope: { success: true, data: ... }
+    if (json && json.success && json.data !== undefined) {
+      return json.data;
+    }
+
+    // If there's no envelope, return raw (some endpoints like delete return { success, message })
+    return json;
   } catch (error) {
-    console.warn(`[CampusFix API] Fetch failed for ${url}. Executing local fallback:`, error.message);
+    console.warn(`[CampusFix API] Fetch failed for ${url}. Using local fallback:`, error.message);
     return fallbackFn();
   }
 }
@@ -197,14 +154,16 @@ export const api = {
         const newComplaint = {
           id: newId,
           ...complaintData,
-          status: 'Submitted',
+          status: 'Pending',
           createdAt: now,
           updatedAt: now,
-          timeline: [
+          updates: [
             {
+              id: `UPD-${newId.replace('CMP-2026-', '')}-1`,
               status: 'Submitted',
-              timestamp: now,
-              message: `Complaint submitted by ${complaintData.studentName || complaintData.submittedBy || 'Student'}`
+              createdAt: now,
+              message: `Complaint submitted by ${complaintData.studentName || 'Student'}`,
+              updatedBy: complaintData.studentName || 'Student'
             }
           ]
         };
@@ -227,13 +186,7 @@ export const api = {
         const complaints = getLocalComplaints();
         const index = complaints.findIndex(c => c.id === id);
         if (index === -1) throw new Error('Complaint not found');
-
-        const updated = {
-          ...complaints[index],
-          ...updateData,
-          updatedAt: new Date().toISOString()
-        };
-
+        const updated = { ...complaints[index], ...updateData, updatedAt: new Date().toISOString() };
         complaints[index] = updated;
         saveLocalComplaints(complaints);
         return updated;
@@ -250,7 +203,7 @@ export const api = {
         const complaints = getLocalComplaints();
         const filtered = complaints.filter(c => c.id !== id);
         saveLocalComplaints(filtered);
-        return { success: true, message: 'Complaint deleted successfully', id };
+        return { message: 'Complaint deleted successfully' };
       }
     );
   },
@@ -267,23 +220,16 @@ export const api = {
         const complaints = getLocalComplaints();
         const index = complaints.findIndex(c => c.id === id);
         if (index === -1) throw new Error('Complaint not found');
-
         const now = new Date().toISOString();
-        const currentTimeline = complaints[index].timeline || [];
-        
-        const newTimelineEvent = {
+        const currentUpdates = complaints[index].updates || [];
+        const newUpdate = {
+          id: `UPD-${id.replace('CMP-2026-', '')}-${currentUpdates.length + 1}`,
           status,
-          timestamp: now,
-          message: note || `Status updated to ${status} by Admin`
+          createdAt: now,
+          message: note || `Status updated to ${status} by Admin`,
+          updatedBy: 'Admin'
         };
-
-        const updated = {
-          ...complaints[index],
-          status,
-          updatedAt: now,
-          timeline: [...currentTimeline, newTimelineEvent]
-        };
-
+        const updated = { ...complaints[index], status, updatedAt: now, updates: [...currentUpdates, newUpdate] };
         complaints[index] = updated;
         saveLocalComplaints(complaints);
         return updated;
@@ -303,22 +249,16 @@ export const api = {
         const complaints = getLocalComplaints();
         const index = complaints.findIndex(c => c.id === id);
         if (index === -1) throw new Error('Complaint not found');
-
         const now = new Date().toISOString();
-        const currentTimeline = complaints[index].timeline || [];
-
-        const newTimelineEvent = {
+        const currentUpdates = complaints[index].updates || [];
+        const newUpdate = {
+          id: `UPD-${id.replace('CMP-2026-', '')}-${currentUpdates.length + 1}`,
           status: complaints[index].status,
-          timestamp: now,
-          message: message
+          createdAt: now,
+          message: message,
+          updatedBy: 'Admin'
         };
-
-        const updated = {
-          ...complaints[index],
-          updatedAt: now,
-          timeline: [...currentTimeline, newTimelineEvent]
-        };
-
+        const updated = { ...complaints[index], updatedAt: now, updates: [...currentUpdates, newUpdate] };
         complaints[index] = updated;
         saveLocalComplaints(complaints);
         return updated;
@@ -339,15 +279,7 @@ export const api = {
         const resolved = complaints.filter(c => c.status === 'Resolved').length;
         const critical = complaints.filter(c => c.priority === 'Critical').length;
         const resolutionRate = total > 0 ? Math.round((resolved / total) * 100) : 0;
-
-        return {
-          total,
-          pending,
-          inProgress,
-          resolved,
-          critical,
-          resolutionRate
-        };
+        return { total, pending, inProgress, resolved, critical, resolutionRate };
       }
     );
   }

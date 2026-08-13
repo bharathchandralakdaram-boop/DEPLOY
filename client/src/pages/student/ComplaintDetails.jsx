@@ -112,7 +112,7 @@ export const ComplaintDetails = () => {
                 <span style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 600, textTransform: 'uppercase' }}>Building</span>
                 <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#0f172a', marginTop: '0.15rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                   <Building size={14} style={{ color: '#2563eb' }} />
-                  {complaint.building}
+                  {complaint.location || complaint.building}
                 </div>
               </div>
 
@@ -163,7 +163,7 @@ export const ComplaintDetails = () => {
 
         {/* Right Column: Visual Timeline & Activity Log */}
         <div>
-          <ComplaintTimeline currentStatus={complaint.status} timeline={complaint.timeline || []} />
+          <ComplaintTimeline currentStatus={complaint.status} timeline={complaint.updates || complaint.timeline || []} />
         </div>
 
       </div>

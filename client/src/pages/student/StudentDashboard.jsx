@@ -14,7 +14,7 @@ export const StudentDashboard = () => {
 
   // Filter complaints for current student
   const studentComplaints = complaints.filter(
-    c => c.submittedBy === user?.email || c.submittedBy === 'student@campusfix.com'
+    c => c.studentEmail === user?.email || c.studentEmail === 'student@campusfix.com' || c.submittedBy === user?.email
   );
 
   const studentTotal = studentComplaints.length;

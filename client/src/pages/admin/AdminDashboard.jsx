@@ -109,7 +109,7 @@ export const AdminDashboard = () => {
                 Attention: {criticalComplaints.length} Unresolved Critical Issue(s)
               </h4>
               <p style={{ fontSize: '0.85rem', color: '#7f1d1d' }}>
-                Top priority: {criticalComplaints[0].title} ({criticalComplaints[0].building})
+                Top priority: {criticalComplaints[0].title} ({criticalComplaints[0].location || criticalComplaints[0].building})
               </p>
             </div>
           </div>
@@ -240,7 +240,7 @@ export const AdminDashboard = () => {
                 <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                   <td style={{ padding: '0.85rem 1rem', fontFamily: 'monospace', fontWeight: 700, color: '#2563eb' }}>{item.id}</td>
                   <td style={{ padding: '0.85rem 1rem', fontWeight: 600, color: '#0f172a' }}>{item.title}</td>
-                  <td style={{ padding: '0.85rem 1rem', color: '#64748b' }}>{item.building} ({item.roomNumber})</td>
+                  <td style={{ padding: '0.85rem 1rem', color: '#64748b' }}>{item.location || item.building} ({item.roomNumber})</td>
                   <td style={{ padding: '0.85rem 1rem' }}><PriorityBadge priority={item.priority} /></td>
                   <td style={{ padding: '0.85rem 1rem' }}><StatusBadge status={item.status} /></td>
                   <td style={{ padding: '0.85rem 1rem', textAlign: 'right' }}>

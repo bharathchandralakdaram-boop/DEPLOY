@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { api } from '../api/api';
 
 const ComplaintContext = createContext();
@@ -17,21 +17,28 @@ export const ComplaintProvider = ({ children }) => {
   const [error, setError] = useState(null);
   const [toasts, setToasts] = useState([]);
 
+  // Prevent duplicate fetches
+  const fetchingRef = useRef(false);
+  const hasFetchedRef = useRef(false);
+
   // Toast Notification System
+  const removeToast = useCallback((id) => {
+    setToasts(prev => prev.filter(t => t.id !== id));
+  }, []);
+
   const addToast = useCallback((message, type = 'success') => {
     const id = Date.now();
     setToasts(prev => [...prev, { id, message, type }]);
     setTimeout(() => {
       removeToast(id);
     }, 4000);
-  }, []);
+  }, [removeToast]);
 
-  const removeToast = useCallback((id) => {
-    setToasts(prev => prev.filter(t => t.id !== id));
-  }, []);
-
-  // Fetch Complaints & Stats
+  // Fetch Complaints & Stats — guarded against concurrent/duplicate calls
   const refreshData = useCallback(async () => {
+    if (fetchingRef.current) return;
+    fetchingRef.current = true;
+
     setLoading(true);
     setError(null);
     try {
@@ -39,25 +46,33 @@ export const ComplaintProvider = ({ children }) => {
         api.getComplaints(),
         api.getStats()
       ]);
-      setComplaints(complaintData);
-      setStats(statsData);
+      // Ensure we set arrays/objects correctly
+      setComplaints(Array.isArray(complaintData) ? complaintData : []);
+      setStats(statsData && typeof statsData === 'object' ? statsData : {
+        total: 0, pending: 0, inProgress: 0, resolved: 0, critical: 0, resolutionRate: 0
+      });
     } catch (err) {
       console.error('Failed to load complaint data:', err);
-      setError('Failed to sync with API server. Showing cached or local state.');
+      setError('Failed to sync with API server.');
     } finally {
       setLoading(false);
+      fetchingRef.current = false;
     }
   }, []);
 
+  // Only fetch once on mount
   useEffect(() => {
-    refreshData();
+    if (!hasFetchedRef.current) {
+      hasFetchedRef.current = true;
+      refreshData();
+    }
   }, [refreshData]);
 
   // Actions
   const createComplaint = async (data) => {
     try {
       const newComplaint = await api.createComplaint(data);
-      addToast(`Complaint ${newComplaint.id} submitted successfully!`, 'success');
+      addToast(`Complaint ${newComplaint?.id || ''} submitted successfully!`, 'success');
       await refreshData();
       return newComplaint;
     } catch (err) {

@@ -27,7 +27,7 @@ export const ManageComplaints = () => {
           const q = searchQuery.toLowerCase();
           const matchId = item.id.toLowerCase().includes(q);
           const matchTitle = item.title.toLowerCase().includes(q);
-          const matchBuilding = item.building.toLowerCase().includes(q);
+          const matchBuilding = (item.location || item.building || '').toLowerCase().includes(q);
           const matchStudent = (item.studentName || item.submittedBy || '').toLowerCase().includes(q);
           const matchDesc = item.description.toLowerCase().includes(q);
           if (!matchId && !matchTitle && !matchBuilding && !matchStudent && !matchDesc) return false;

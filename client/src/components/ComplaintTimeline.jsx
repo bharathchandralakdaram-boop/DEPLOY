@@ -148,7 +148,7 @@ export const ComplaintTimeline = ({ currentStatus, timeline = [] }) => {
                     {event.message}
                   </span>
                   <span style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 500 }}>
-                    {formatTimestamp(event.timestamp)}
+                    {formatTimestamp(event.createdAt || event.timestamp)}
                   </span>
                 </div>
                 {event.status && (

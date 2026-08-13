@@ -14,7 +14,7 @@ export const ComplaintForm = () => {
     description: '',
     category: 'Wi-Fi',
     priority: 'Medium',
-    building: '',
+    location: '',
     roomNumber: '',
     evidenceImage: ''
   });
@@ -41,7 +41,7 @@ export const ComplaintForm = () => {
     const errs = {};
     if (!formData.title.trim()) errs.title = 'Complaint title is required';
     if (!formData.description.trim()) errs.description = 'Please describe the issue in detail';
-    if (!formData.building.trim()) errs.building = 'Building/Location is required';
+    if (!formData.location.trim()) errs.location = 'Building/Location is required';
     if (!formData.roomNumber.trim()) errs.roomNumber = 'Room number or floor is required';
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -75,10 +75,8 @@ export const ComplaintForm = () => {
     try {
       await createComplaint({
         ...formData,
-        submittedBy: user?.email || 'student@campusfix.com',
-        studentName: user?.name || 'Alex Mercer',
-        studentId: user?.studentId || 'STU-2024-8841',
-        department: user?.department || 'Computer Science'
+        studentEmail: user?.email || 'student@campusfix.com',
+        studentName: user?.name || 'Alex Mercer'
       });
       navigate('/student/complaints');
     } catch (err) {
@@ -141,13 +139,13 @@ export const ComplaintForm = () => {
           <label className="form-label">Building / Campus Location *</label>
           <input
             type="text"
-            name="building"
+            name="location"
             placeholder="e.g. Science & Innovation Block"
-            value={formData.building}
+            value={formData.location}
             onChange={handleChange}
-            className={`form-input ${errors.building ? 'error' : ''}`}
+            className={`form-input ${errors.location ? 'error' : ''}`}
           />
-          {errors.building && <span className="form-error">{errors.building}</span>}
+          {errors.location && <span className="form-error">{errors.location}</span>}
         </div>
 
         {/* Room Number */}

@@ -70,7 +70,7 @@ export const ComplaintCard = ({ complaint, isAdmin = false, onDelete }) => {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem', color: '#64748b', marginBottom: '0.75rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
             <MapPin size={14} style={{ color: '#2563eb' }} />
-            <span style={{ fontWeight: 600 }}>{complaint.building}</span> ({complaint.roomNumber})
+            <span style={{ fontWeight: 600 }}>{complaint.location || complaint.building}</span> ({complaint.roomNumber})
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
             <Calendar size={13} />
